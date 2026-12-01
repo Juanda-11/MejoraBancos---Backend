@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { INestApplication, Module } from '@nestjs/common';
+import { Controller, Get, INestApplication, Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { AuthController } from './auth/auth.controller.js';
 import { AuthGuard } from './auth/auth.guard.js';
@@ -19,13 +19,21 @@ function jwtSecret(): string {
   return randomBytes(32).toString('hex');
 }
 
+@Controller('health')
+class HealthController {
+  @Get()
+  check() {
+    return { ok: true };
+  }
+}
+
 @Module({
   imports: [
     JwtModule.registerAsync({
       useFactory: () => ({ secret: jwtSecret(), signOptions: { expiresIn: '7d' } }),
     }),
   ],
-  controllers: [AuthController, FinanceController, CaptureController, InsightsController],
+  controllers: [HealthController, AuthController, FinanceController, CaptureController, InsightsController],
   providers: [Database, FinanceService, AuthGuard],
 })
 export class AppModule {}
